@@ -768,11 +768,12 @@ describe('walk worker', () => {
   });
 
   // A journey from the command or an agent comes through our page, with no panel to pick: the card's sight, beside the
-  // block (an older build refuses it inside), draws its pictures. One pixel each: red, then white.
+  // block (an older build refuses it inside), draws its pictures. Every byte value once, so the base64 decode
+  // is covered end to end.
   it('draws the pictures of a journey our page hands over as the persona card’s sight sees them', async () => {
     await loaded;
     const { seenAs } = await import('../extension/walks/sight.js');
-    const taken = btoa(String.fromCharCode(255, 0, 0, 255, 255, 255, 255, 255));
+    const taken = btoa(String.fromCharCode(...Array.from({ length: 256 }, (_, v) => v)));
     const kept = { bitmap: globalThis.createImageBitmap, canvas: globalThis.OffscreenCanvas };
     globalThis.createImageBitmap = async (blob) => ({ width: 2, height: 1, px: new Uint8ClampedArray(await blob.arrayBuffer()), close() {} });
     globalThis.OffscreenCanvas = class {
